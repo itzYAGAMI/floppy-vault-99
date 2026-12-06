@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLOPPY VAULT '99 — Playable Malware Museum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="viewport">
+    <!-- Fixed 1280x720 virtual stage scaled cleanly to any screen/projector -->
+    <div id="stage">
+      <div id="scene">
+        <!-- Room & Wooden Desk Background -->
+        <div id="desk-bg">
+          <div class="wall"></div>
+          <div class="wall-trim"></div>
+          <div class="desk-surface"></div>
+          <img id="desk-bg-img" alt="" />
+        </div>
+
+        <!-- Chunky Beige CRT Monitor -->
+        <div id="crt-unit">
+          <!-- Screen Area (Sits behind custom monitor bezel PNG) -->
+          <div id="crt-screen-housing">
+            <canvas id="crt-canvas" width="480" height="360"></canvas>
+            <div id="crt-scanlines"></div>
+            <div id="crt-vignette"></div>
+            <div id="degauss-flash"></div>
+          </div>
+
+          <!-- Custom Hand-Drawn Monitor Overlay -->
+          <img id="crt-frame-img" alt="" />
+
+          <!-- Physical Monitor Front Panel Controls -->
+          <div id="crt-controls">
+            <div class="brand-badge">VAULT-CRT 99</div>
+
+            <!-- Floppy Drive Slot -->
+            <div id="floppy-slot">
+              <div class="slot-slit"></div>
+              <div id="drive-led" class="led"></div>
+            </div>
+
+            <!-- Physical Buttons on the Bezel -->
+            <div class="bezel-buttons">
+              <button id="btn-degauss" class="phys-btn" title="Degauss CRT (Spacebar)">
+                <span class="btn-led" id="degauss-led"></span>
+                <span class="btn-text">DEGAUSS</span>
+              </button>
+              <button id="btn-eject" class="phys-btn eject-btn" title="Eject Floppy (Esc)">
+                <span class="btn-text">⏏ EJECT</span>
+              </button>
+            </div>
+
+            <div class="power-wrap">
+              <div id="power-led" class="led on"></div>
+              <span>PWR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Clickable Floppy Disks on the Desk -->
+        <div id="floppy-tray">
+          <div class="floppy red" data-virus="idiot">
+            <img class="floppy-custom-img" data-asset="floppy-idiot" alt="" />
+            <div class="floppy-placeholder">
+              <div class="floppy-shutter"></div>
+              <div class="floppy-label">
+                <span class="lbl-name">IDIOT.EXE</span>
+                <span class="lbl-year">'02 WORM</span>
+              </div>
+            </div>
+            <div class="purged-stamp">PURGED</div>
+          </div>
+
+          <div class="floppy pink" data-virus="iloveyou">
+            <img class="floppy-custom-img" data-asset="floppy-iloveyou" alt="" />
+            <div class="floppy-placeholder">
+              <div class="floppy-shutter"></div>
+              <div class="floppy-label">
+                <span class="lbl-name">ILOVEYOU</span>
+                <span class="lbl-year">'00 VBS</span>
+              </div>
+            </div>
+            <div class="purged-stamp">PURGED</div>
+          </div>
+
+          <div class="floppy yellow" data-virus="melt">
+            <img class="floppy-custom-img" data-asset="floppy-melt" alt="" />
+            <div class="floppy-placeholder">
+              <div class="floppy-shutter"></div>
+              <div class="floppy-label">
+                <span class="lbl-name">MELT.SYS</span>
+                <span class="lbl-year">'99 MEMZ</span>
+              </div>
+            </div>
+            <div class="purged-stamp">PURGED</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slim Top-Center Title & Progress Bar (Leaves 1999 rocket poster 100% uncovered!) -->
+      <div id="wall-poster">
+        <span class="poster-title">FLOPPY VAULT '99</span>
+        <span class="poster-sep">|</span>
+        <span class="poster-progress">PURGED: <span id="purged-count">0</span> / 3</span>
+      </div>
+
+      <!-- Clean Retro Dossier Card (Lives outside #scene so zoom never clips it; hidden on idle desk!) -->
+      <div id="sticky-note">
+        <div id="sticky-title">LAB NOTES</div>
+        <div id="sticky-year">1999 ARCHIVE</div>
+        <div id="sticky-body"></div>
+        <div id="sticky-hint"></div>
+      </div>
+
+      <!-- Top-Right Utility Controls -->
+      <div id="top-controls">
+        <button id="btn-fullscreen" title="Toggle Fullscreen (F)">⛶ FULLSCREEN</button>
+        <button id="btn-mute" title="Toggle Sound">🔊 SFX: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-Click Power-On Gate (Legally triggers Fullscreen + Audio) -->
+  <div id="power-overlay">
+    <div class="power-box">
+      <div class="power-title">FLOPPY VAULT '99</div>
+      <div class="power-sub">1999 MALWARE PRESERVATION LAB</div>
+      <button id="btn-power-on">⏻ CLICK TO POWER ON</button>
+      <div class="power-note">(Enters Fullscreen & Enables Retro Audio)</div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/crt-screen.js"></script>
+  <script src="js/viruses.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

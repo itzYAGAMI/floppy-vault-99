@@ -1,0 +1,763 @@
+/* =========================================================
+   CRT CUTOUT ALIGNMENT KNOBS
+   If any edge is off by a couple pixels, nudge these 4 values!
+   ========================================================= */
+:root {
+  --screen-top: 103px;
+  --screen-left: 97px;
+  --screen-width: 334px;
+  --screen-height: 240px;
+
+  --zoom-scale: 1.40;
+  --beige-main: #d8cfa8;
+  --beige-dark: #a89d76;
+  --beige-light: #ebe4c8;
+  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+  --font-retro: 'VT323', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #14110f;
+  overflow: hidden;
+  font-family: var(--font-retro);
+}
+
+#viewport {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: #231c17;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+  transform-origin: center center;
+}
+
+/* Camera zooms smoothly into the CRT bezel */
+#scene {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 640px 338px;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#scene.zoomed {
+  transform: scale(var(--zoom-scale));
+}
+
+/* ---------------- ROOM & DESK ---------------- */
+#desk-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.wall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 485px;
+  background: radial-gradient(circle at 50% 35%, #c9a66b 0%, #8f6b3e 78%, #5e4225 100%);
+}
+
+.wall-trim {
+  position: absolute;
+  top: 485px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: #4e341e;
+}
+
+.desk-surface {
+  position: absolute;
+  top: 499px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #7c4d2b 0%, #5b361c 45%, #3d2311 100%);
+}
+
+#desk-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  display: none;
+}
+
+#desk-bg.has-custom-art #desk-bg-img {
+  display: block;
+}
+
+#desk-bg.has-custom-art .wall,
+#desk-bg.has-custom-art .wall-trim,
+#desk-bg.has-custom-art .desk-surface {
+  display: none;
+}
+
+/* ---------------- SLIM TOP-CENTER HEADER BAR ---------------- */
+#wall-poster {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: rgba(20, 22, 30, 0.9);
+  border: 3px solid #d8cfa8;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 35;
+}
+
+.poster-title {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: #ff5d5d;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.poster-sep {
+  color: #6b614e;
+  font-size: 18px;
+}
+
+.poster-progress {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #ffe066;
+}
+
+/* ---------------- RETRO DOSSIER HUD CARD ---------------- */
+/* Hidden on idle desk so the lamp & background stay clean; pops in on floppy hover & gameplay! */
+#sticky-note {
+  position: absolute;
+  top: 62px;
+  right: 16px;
+  width: 248px;
+  padding: 16px 14px;
+  background: rgba(20, 22, 28, 0.94);
+  color: #f4e9c7;
+  border: 3px solid #d8cfa8;
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.55);
+  z-index: 35;
+  opacity: 0;
+  transform: translateX(18px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#sticky-note.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+#sticky-title {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: #ff6b6b;
+  margin-bottom: 6px;
+}
+
+#sticky-year {
+  font-size: 17px;
+  color: #8ee6d9;
+  border-bottom: 2px dashed #4a5163;
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+#sticky-body {
+  font-size: 19px;
+  line-height: 1.18;
+  color: #e6e1d3;
+}
+
+#sticky-hint {
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(255, 224, 102, 0.12);
+  border-left: 3px solid #ffe066;
+  font-size: 17px;
+  line-height: 1.2;
+  color: #ffe066;
+}
+
+/* ---------------- CRT MONITOR ---------------- */
+#crt-unit {
+  position: absolute;
+  top: 86px;
+  left: 370px;
+  width: 540px;
+  height: 472px;
+  background: linear-gradient(180deg, var(--beige-light) 0%, var(--beige-main) 18%, #c7bd95 85%, var(--beige-dark) 100%);
+  border: 5px solid #59513c;
+  border-radius: 16px;
+  box-shadow:
+    inset 4px 4px 0 rgba(255, 255, 255, 0.45),
+    inset -6px -8px 0 rgba(0, 0, 0, 0.18),
+    0 18px 0 #3f3828,
+    0 28px 34px rgba(0, 0, 0, 0.55);
+  z-index: 10;
+}
+
+#crt-unit.has-custom-art {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#crt-unit.shaking {
+  animation: degaussShake 0.45s ease-out;
+}
+
+@keyframes degaussShake {
+  0% { transform: translate(0, 0) scale(1); }
+  15% { transform: translate(-8px, 4px) scale(1.02, 0.98); }
+  35% { transform: translate(8px, -4px) scale(0.98, 1.02); }
+  55% { transform: translate(-5px, -2px) scale(1.01, 0.99); }
+  75% { transform: translate(4px, 2px); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Recessed CRT glass container */
+#crt-screen-housing {
+  position: absolute;
+  top: var(--screen-top);
+  left: var(--screen-left);
+  width: var(--screen-width);
+  height: var(--screen-height);
+  background: #0c1012;
+  border: 8px solid #524b3a;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+  z-index: 12;
+}
+
+/* Remove thick CSS border when custom bezel PNG is active so 100% of canvas shows */
+#crt-unit.has-custom-art #crt-screen-housing {
+  border: none;
+  border-radius: 6px;
+}
+
+#crt-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+
+#crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.2) 0px,
+    rgba(0, 0, 0, 0.2) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 14;
+}
+
+#crt-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.6),
+    inset 0 0 8px rgba(130, 255, 220, 0.1);
+  z-index: 15;
+}
+
+#degauss-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(0, 255, 230, 0.6), rgba(255, 0, 200, 0.5));
+  mix-blend-mode: screen;
+  z-index: 16;
+}
+
+#degauss-flash.active {
+  animation: degaussFlash 0.55s ease-out;
+}
+
+@keyframes degaussFlash {
+  0% { opacity: 0.95; transform: scale(0.95); }
+  45% { opacity: 0.55; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+#crt-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  display: none;
+  z-index: 18;
+}
+
+#crt-unit.has-custom-art #crt-frame-img {
+  display: block;
+}
+
+/* ---------------- PLACEHOLDER CONTROLS (Fallback only) ---------------- */
+#crt-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 34px;
+  right: 34px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 22;
+}
+
+.brand-badge {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 5px 7px;
+  background: #2f2c25;
+  color: #e2d8b4;
+  border: 2px solid #8a8165;
+}
+
+#floppy-slot {
+  position: relative;
+  width: 145px;
+  height: 22px;
+  background: #423c2f;
+  border: 3px solid #877e62;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-slit {
+  width: 118px;
+  height: 6px;
+  background: #111;
+}
+
+#drive-led {
+  position: absolute;
+  right: -14px;
+  top: 5px;
+}
+
+.led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2f3b2e;
+  border: 2px solid #222;
+}
+
+.led.on {
+  background: #3bff6b;
+  box-shadow: 0 0 8px #3bff6b;
+}
+
+.led.busy {
+  background: #ff9d2e;
+  box-shadow: 0 0 10px #ff9d2e;
+  animation: blinkLed 0.2s infinite;
+}
+
+@keyframes blinkLed {
+  50% { opacity: 0.35; }
+}
+
+.bezel-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.phys-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #1f1d17;
+  background: linear-gradient(180deg, #ede7cf 0%, #bfb591 100%);
+  border: 3px solid #59513c;
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #59513c;
+  cursor: pointer;
+}
+
+.btn-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2ecc71;
+  border: 1px solid #222;
+}
+
+.btn-led.cooldown {
+  background: #e74c3c;
+}
+
+.power-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #4a4332;
+}
+
+/* =========================================================
+   CUSTOM CRT ART MODE:
+   Hide duplicate chrome & map clickable hotspots directly
+   onto the hand-drawn slot, DEGAUSS, and EJECT buttons!
+   ========================================================= */
+#crt-unit.has-custom-art #crt-controls {
+  inset: 0;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+#crt-unit.has-custom-art .brand-badge,
+#crt-unit.has-custom-art .power-wrap,
+#crt-unit.has-custom-art .slot-slit,
+#crt-unit.has-custom-art .btn-text {
+  display: none;
+}
+
+/* Map #floppy-slot invisibly onto the hand-drawn drive slit */
+#crt-unit.has-custom-art #floppy-slot {
+  position: absolute;
+  left: 112px;
+  bottom: 24px;
+  width: 170px;
+  height: 24px;
+  background: transparent;
+  border: none;
+}
+
+#crt-unit.has-custom-art #drive-led {
+  right: -12px;
+  top: 7px;
+}
+
+#crt-unit.has-custom-art .bezel-buttons {
+  display: block;
+}
+
+/* Seamless interactive overlay buttons directly over drawn DEGAUSS & EJECT */
+#crt-unit.has-custom-art .phys-btn {
+  position: absolute;
+  pointer-events: auto;
+  background: transparent;
+  border: 2px solid transparent;
+  box-shadow: none;
+  border-radius: 4px;
+  padding: 0;
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+#crt-unit.has-custom-art .phys-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 240, 180, 0.75);
+}
+
+#crt-unit.has-custom-art .phys-btn:active {
+  background: rgba(0, 0, 0, 0.28);
+  transform: none;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+#crt-unit.has-custom-art #btn-degauss {
+  left: 303px;
+  bottom: 60px;
+  width: 95px;
+  height: 30px;
+}
+
+#crt-unit.has-custom-art #btn-eject {
+  left: 396px;
+  bottom: 60px;
+  width: 63px;
+  height: 30px;
+}
+
+/* Small green/red ready LED tucked cleanly in corner of drawn DEGAUSS */
+#crt-unit.has-custom-art #degauss-led {
+  position: absolute;
+  top: 9px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 6px #2ecc71;
+}
+
+#crt-unit.has-custom-art #degauss-led.cooldown {
+  box-shadow: 0 0 6px #e74c3c;
+}
+
+/* Bright pulsing highlight on the drawn DEGAUSS button during MELT.SYS! */
+#crt-unit.has-custom-art #btn-degauss.urgent {
+  background: rgba(255, 212, 59, 0.32);
+  border-color: #ffe066;
+  animation: pulseHotspot 0.45s infinite alternate;
+}
+
+@keyframes pulseHotspot {
+  from { box-shadow: 0 0 6px rgba(255, 212, 59, 0.7); }
+  to { box-shadow: 0 0 22px rgba(255, 146, 43, 1), inset 0 0 10px rgba(255, 224, 102, 0.6); }
+}
+
+/* ---------------- FLOPPY DISKS ON DESK ---------------- */
+#floppy-tray {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  height: 120px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 72px;
+  z-index: 20;
+}
+
+.floppy {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  cursor: pointer;
+  transition: transform 0.22s ease, opacity 0.35s ease;
+}
+
+.floppy:hover {
+  transform: translateY(-14px) scale(1.06) rotate(-2deg);
+}
+
+.floppy.disabled {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.floppy.inserting {
+  z-index: 30;
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.35, 0, 0.25, 1), opacity 0.25s ease 0.45s;
+  opacity: 0;
+}
+
+.floppy-custom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: none;
+}
+
+.floppy.has-custom-art .floppy-custom-img {
+  display: block;
+}
+
+.floppy.has-custom-art .floppy-placeholder {
+  display: none;
+}
+
+.floppy-placeholder {
+  width: 100%;
+  height: 100%;
+  border: 4px solid #1e1b18;
+  border-radius: 6px 6px 4px 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.42);
+}
+
+.floppy.red .floppy-placeholder { background: #d93838; }
+.floppy.pink .floppy-placeholder { background: #e85d9e; }
+.floppy.yellow .floppy-placeholder { background: #e8b923; }
+
+.floppy-shutter {
+  width: 58px;
+  height: 32px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, #b8bec4 0%, #eef2f5 45%, #9ca3aa 100%);
+  border: 3px solid #26292e;
+  border-top: none;
+}
+
+.floppy-label {
+  background: #f7f3e3;
+  border: 2px solid #2a2723;
+  padding: 5px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lbl-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #1a1815;
+}
+
+.lbl-year {
+  font-size: 14px;
+  font-weight: bold;
+  color: #6b614e;
+}
+
+.purged-stamp {
+  position: absolute;
+  top: 34px;
+  left: -8px;
+  right: -8px;
+  padding: 3px 0;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #166534;
+  background: rgba(187, 247, 208, 0.94);
+  border: 3px solid #166534;
+  transform: rotate(-14deg);
+  display: none;
+  pointer-events: none;
+}
+
+.floppy.purged .purged-stamp {
+  display: none;
+}
+
+/* ---------------- TOP-RIGHT CONTROLS ---------------- */
+#top-controls {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+}
+
+#btn-mute,
+#btn-fullscreen {
+  padding: 7px 12px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: #f4e9c7;
+  background: rgba(24, 22, 19, 0.88);
+  border: 3px solid #8a8165;
+  cursor: pointer;
+}
+
+#btn-mute:hover,
+#btn-fullscreen:hover {
+  background: #332e26;
+}
+
+/* ---------------- 1-CLICK POWER-ON FULLSCREEN GATE ---------------- */
+#power-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(circle, #1f1b16 0%, #0d0b0a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#power-overlay.hidden {
+  display: none;
+}
+
+.power-box {
+  text-align: center;
+  padding: 36px 44px;
+  background: #171920;
+  border: 5px solid #d8cfa8;
+  box-shadow: 0 0 0 4px #4a4332, 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.power-title {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  color: #ff5d5d;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.power-sub {
+  margin-top: 10px;
+  font-size: 24px;
+  color: #8ee6d9;
+  letter-spacing: 2px;
+}
+
+#btn-power-on {
+  margin-top: 26px;
+  padding: 14px 24px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: #111;
+  background: #5ef29b;
+  border: 4px solid #166534;
+  box-shadow: 0 5px 0 #166534;
+  cursor: pointer;
+  animation: pulsePower 0.9s infinite alternate;
+}
+
+#btn-power-on:hover {
+  filter: brightness(1.08);
+}
+
+.power-note {
+  margin-top: 16px;
+  font-size: 19px;
+  color: #a89d76;
+}
+
+@keyframes pulsePower {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
